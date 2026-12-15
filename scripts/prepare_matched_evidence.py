@@ -6,6 +6,7 @@ are built in a fresh directory and admitted separately before publication.
 """
 from __future__ import annotations
 import argparse
+from collections.abc import Iterator
 from contextlib import contextmanager
 import csv
 from datetime import date, datetime
@@ -22,6 +23,7 @@ import zipfile
 
 import fiona
 from jsonschema import Draft202012Validator
+from netCDF4 import Dataset
 import numpy as np
 from openpyxl import load_workbook
 from pyproj import CRS
@@ -150,9 +152,76 @@ def prepare_table(source_root: Path, target: Path, record: dict) -> dict:
     return dict(rows=len(rows), columns=headers, selected_cells_preserved=True, encoding='UTF-8', **details)
 
 
+def write_amazon_grid(source: Path, target: Path, record: dict) -> None:
+    """Orient a reviewed Amazon grid on its original cells for lossless COG encoding.
+
+    Args:
+        source: Original WBGT NetCDF or tree inventory ASCII grid.
+        target: Temporary single-band GeoTIFF for the ordinary COG writer.
+        record: Reviewed recipe with an explicit WGS84 assumption and band metadata.
+
+    Raises:
+        ValueError: If the source layout or assumption differs from the reviewed grids.
+    """
+    require(record['operation']['assumed_crs'] == 'EPSG:4326', 'Expected the reviewed WGS84 assumption.')
+    if source.suffix == '.nc':
+        with Dataset(source) as dataset:
+            wbgt = dataset['wbgt']
+            require(wbgt.dimensions == ('time', 'lev', 'lat', 'lon') and wbgt.shape[:2] == (1, 1),
+                    'Expected one WBGT climatology.')
+            lon, lat = dataset['lon'], dataset['lat']
+            require(lon.units == 'degrees_east' and lat.units == 'degrees_north',
+                    'Expected longitude and latitude in degrees.')
+            west = np.asarray(lon[:]) - 360
+            north = np.asarray(lat[:])[::-1]
+            require(np.all(np.diff(west) == .25) and np.all(np.diff(north) == -.25)
+                    and -180 <= west[0] < west[-1] <= 0 and -90 <= north[-1] < north[0] <= 90,
+                    'Expected the quarter-degree South American WBGT grid.')
+            transform = rasterio.transform.from_origin(west[0] - .125, north[0] + .125, .25, .25)
+            nodata = wbgt._FillValue
+            values = wbgt[0, 0, :, :].filled(nodata)[::-1, :]
+    elif source.suffix == '.asc':
+        with rasterio.open(source) as grid:
+            require(grid.driver == 'AAIGrid' and grid.crs is None and np.allclose(grid.res, .1),
+                    'Expected an unreferenced tenth-degree tree grid.')
+            transform, nodata = grid.transform, grid.nodata
+            # The default ASCII driver rounds these fractional estimates to float32.
+            values = np.loadtxt(source, skiprows=6, dtype=np.float64)
+            require(values.shape == grid.shape, 'ASCII values differ from the declared grid shape.')
+    else:
+        raise ValueError('WGS84 assignment requires a reviewed NetCDF or ASCII grid.')
+
+    band = record['descriptor']['assets']['data']['metadata']['annotations']
+    with rasterio.open(target, 'w', driver='GTiff', count=1, height=values.shape[0],
+                       width=values.shape[1], dtype=values.dtype, nodata=nodata,
+                       transform=transform, crs='EPSG:4326') as raster:
+        raster.write(values, 1)
+        raster.set_band_description(1, band['meaning'])
+        raster.set_band_unit(1, band['unit'])
+
+
 @contextmanager
-def raster_source(source_root: Path, operation: dict):
+def raster_source(source_root: Path, record: dict) -> Iterator[Path]:
+    """Provide a local source raster until the COG writer has checked the output.
+
+    Args:
+        source_root: Directory containing the reviewed source collection.
+        record: Raster recipe specifying the file and any extraction or CRS assignment.
+
+    Yields:
+        A native raster or a temporary GeoTIFF for an archive member or Amazon grid.
+
+    Raises:
+        ValueError: If the path is unsafe or the source does not match its recipe.
+    """
+    operation = record['operation']
     source = relative_file(source_root, operation['source'])
+    if 'assumed_crs' in operation:
+        with tempfile.TemporaryDirectory(prefix='amazon-grid-') as temporary:
+            target = Path(temporary) / 'grid.tif'
+            write_amazon_grid(source, target, record)
+            yield target
+        return
     member = operation.get('member') or operation.get('archive_member')
     if not member:
         yield source
@@ -165,12 +234,25 @@ def raster_source(source_root: Path, operation: dict):
 
 
 def prepare_raster(source_root: Path, target: Path, record: dict) -> dict:
-    """Encode a native grid as a COG and check every source value and mask in blocks."""
-    with raster_source(source_root, record['operation']) as source:
+    """Encode a prepared grid as a COG and check every full-resolution cell and mask.
+
+    Args:
+        source_root: Directory containing the reviewed source files.
+        target: New COG path.
+        record: Raster recipe and catalog description.
+
+    Returns:
+        Verified geometry, value ranges, masks and transformation for the delivery report.
+
+    Raises:
+        ValueError: If the source lacks a usable CRS or encoding alters the grid.
+    """
+    assumed_crs = record['operation'].get('assumed_crs')
+    with raster_source(source_root, record) as source:
         with rasterio.open(source) as original:
             require(original.crs is not None, 'Raster CRS is unverified; do not assign a guessed CRS.')
         raster_copy(str(source), str(target), driver='COG', compress='DEFLATE',
-                    blocksize=512, overview_resampling='NEAREST')
+                    blocksize=128 if assumed_crs else 512, overview_resampling='NEAREST')
         counts = []
         ranges = []
         with rasterio.open(source) as original, rasterio.open(target) as output:
@@ -197,7 +279,9 @@ def prepare_raster(source_root: Path, target: Path, record: dict) -> dict:
             return dict(crs=output.crs.to_string(), width=output.width,height=output.height,bands=output.count,
                         dtypes=list(output.dtypes), nodata=output.nodata, bounds=list(output.bounds),
                         valid_pixels=counts,value_ranges=ranges,base_values_identical=True,masks_identical=True,
-                        overviews=output.overviews(1),transformation='Lossless COG; native grid and CRS retained.')
+                        overviews=output.overviews(1),
+                        transformation=(f'Lossless COG with {assumed_crs} assumed on the source grid.'
+                                        if assumed_crs else 'Lossless COG; native grid and CRS retained.'))
 
 
 def prepare_vector(source_root: Path, target: Path, record: dict) -> dict:
@@ -290,7 +374,7 @@ def prepare(source_root: Path,output_root: Path,plan_dir: Path,sidecar_dir: Path
             require(sha256(relative_file(source_root,name))==checksum,f'Source checksum changed: {name}')
     output_root.parent.mkdir(parents=True,exist_ok=True)
     report=dict(plans=input_fingerprints(plan_dir),
-                runtime={name:version(name) for name in ['numpy','rasterio','fiona','shapely','pyproj','openpyxl','PyYAML','jsonschema']},
+                runtime={name:version(name) for name in ['numpy','netCDF4','rasterio','fiona','shapely','pyproj','openpyxl','PyYAML','jsonschema']},
                 datasets=[])
     with tempfile.TemporaryDirectory(prefix='.matched-evidence-',dir=output_root.parent) as temporary:
         staged=Path(temporary)/'ready';staged.mkdir()

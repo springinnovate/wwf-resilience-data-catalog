@@ -1,6 +1,7 @@
 # Install in a GIS-enabled Python 3.12 environment for EOLab admission checks.
 # GDAL Python bindings must match the native GDAL installation; see rebuilding notes.
 numpy>=1.26,<3
+netCDF4>=1.7,<2
 rasterio>=1.4,<2
 fiona>=1.10,<2
 pyproj>=3.7,<4

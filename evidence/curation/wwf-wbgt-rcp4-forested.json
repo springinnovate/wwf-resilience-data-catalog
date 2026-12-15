@@ -18,17 +18,15 @@
     }
   ],
   "decisions": [
-    "Admit as a geometry-null catalog item for access to the original spatial grid; nonspatial is an admission mode and does not describe the scientific nature of the source.",
-    "Do not equate degrees_east/degrees_north with a documented geodetic datum.",
-    "Use Methods experiment periods rather than the dummy1987 timestamp. Some captions say1980-2010 and2073-2100; retain that inconsistency as a provenance note.",
-    "No conversion, longitude wrapping, row reordering, resampling or climate calculation has been applied."
+    "The map assumes WGS84 (EPSG:4326) because the source gives longitude and latitude without specifying a datum.",
+    "The GeoTIFF uses the original 0.25-degree WBGT values. Longitudes shift by −360° and rows run north to south. No resampling was applied.",
+    "Use the experiment periods in Methods (1981–2010 and 2071–2100). The shared 1987 time is a placeholder. Some figure captions give 1980–2010 and 2073–2100."
   ],
   "limitations": [
-    "Georeferenced GeoTIFF preparation requires a confirmed geographic reference system or an explicitly reviewed assignment.",
-    "Source grid extends across South America; these are not clipped Amazon-only layers.",
-    "Paper/model descriptions and the repository record document angular grids but did not establish the datum of this deposited file."
+    "The authors did not document the datum. The WGS84 assignment uses the original angular coordinates.",
+    "The source grid covers South America and extends beyond the Amazon."
   ],
-  "future_conversion": {
+  "conversion": {
     "variable": "wbgt",
     "selection": [
       0,
@@ -39,6 +37,6 @@
     "longitude_shift": -360,
     "latitude_reverse": true,
     "pixel_size_degrees": 0.25,
-    "crs": "Confirmation required; none assigned"
+    "crs": "EPSG:4326 (assumed)"
   }
 }

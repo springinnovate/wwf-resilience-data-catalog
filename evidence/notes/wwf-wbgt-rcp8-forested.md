@@ -12,7 +12,7 @@ Pair 85F with 85S in Figure 1. The difference 85S minus 85F gives the modeled ef
 
 - Complete savannization is an extreme imposed model condition, not an observed land-cover trajectory or a gradual deforestation pathway. The experiment does not evaluate a particular conservation policy.
 - The grid does not contain population exposure, illness or deaths. Population calculations are supplied separately.
-- The geographic coordinate reference system (CRS) is undocumented. The original NetCDF is downloadable, but map display awaits confirmation.
+- The map assumes WGS84 (EPSG:4326) because the source gives longitude and latitude without specifying a datum. The original NetCDF is available for download with the GeoTIFF.
 - Coverage dates follow Methods; figure captions differ. The native 1987 timestamp is shared by all six scenarios and is a placeholder, not the modeled period.
 
 ## Sources

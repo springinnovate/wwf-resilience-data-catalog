@@ -1,15 +1,16 @@
 {
-  "sidecar": "matched/sidecars/amazon-tree-richness.asc.eolab.yaml",
+  "sidecar": "matched/sidecars/amazon-tree-richness.tif.eolab.yaml",
   "scientific_note": "notes/wwf-amazon-tree-richness.md",
   "curation": "curation/wwf-amazon-tree-richness.json",
   "directory": "amazon-tree-richness",
   "row_ids": [
     "row-040"
   ],
-  "readiness": "Download only: CRS confirmation needed",
+  "readiness": "Map ready",
   "operation": {
-    "type": "copy",
-    "source": "22786166/TreeRichness_ha.asc"
+    "type": "raster",
+    "source": "22786166/TreeRichness_ha.asc",
+    "assumed_crs": "EPSG:4326"
   },
   "source_files": {
     "22786166/TreeRichness_ha.asc": "8841fb87f5d712677ccaddfd0991c3df423da9463ea166b2cd30eb022d0104c1",
@@ -29,6 +30,10 @@
     {
       "source": "22786166/AmazonLowLandForestRaisg.csv",
       "path": "source/AmazonLowLandForestRaisg.csv"
+    },
+    {
+      "source": "22786166/TreeRichness_ha.asc",
+      "path": "amazon-tree-richness.asc"
     }
   ]
 }

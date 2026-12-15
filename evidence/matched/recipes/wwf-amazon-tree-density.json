@@ -1,15 +1,16 @@
 {
-  "sidecar": "matched/sidecars/amazon-tree-density.asc.eolab.yaml",
+  "sidecar": "matched/sidecars/amazon-tree-density.tif.eolab.yaml",
   "scientific_note": "notes/wwf-amazon-tree-density.md",
   "curation": "curation/wwf-amazon-tree-density.json",
   "directory": "amazon-tree-density",
   "row_ids": [
     "row-038"
   ],
-  "readiness": "Download only: CRS confirmation needed",
+  "readiness": "Map ready",
   "operation": {
-    "type": "copy",
-    "source": "22786166/TreeDensity.asc"
+    "type": "raster",
+    "source": "22786166/TreeDensity.asc",
+    "assumed_crs": "EPSG:4326"
   },
   "source_files": {
     "22786166/TreeDensity.asc": "a363b243a027d6f9298179cb5dcd933fb56947911f80dd4521171e4d143afa3f",
@@ -29,6 +30,10 @@
     {
       "source": "22786166/AmazonLowLandForestRaisg.csv",
       "path": "source/AmazonLowLandForestRaisg.csv"
+    },
+    {
+      "source": "22786166/TreeDensity.asc",
+      "path": "amazon-tree-density.asc"
     }
   ]
 }

@@ -11,6 +11,7 @@ import zipfile
 import yaml
 
 from jsonschema import Draft202012Validator
+from netCDF4 import Dataset
 import numpy as np
 from openpyxl import Workbook
 import rasterio
@@ -81,6 +82,52 @@ class MatchedPreparationTests(unittest.TestCase):
         self.assertEqual(result['value_ranges'], [[0.0, 34.0]])
         self.assertTrue(result['base_values_identical'])
         self.assertTrue(result['masks_identical'])
+
+    def test_wbgt_uses_western_cell_centers_and_north_up_rows(self) -> None:
+        """Check the position, unit and missing values of a singleton climatology."""
+        source = self.source / 'scenario.nc'
+        with Dataset(source, 'w') as ds:
+            for name, size in [('time', 1), ('lev', 1), ('lat', 2), ('lon', 3)]:
+                ds.createDimension(name, size)
+            for name, units, values in [('lon', 'degrees_east', [290, 290.25, 290.5]),
+                                        ('lat', 'degrees_north', [-1, -.75])]:
+                axis = ds.createVariable(name, 'f8', (name,))
+                axis.units = units
+                axis[:] = values
+            wbgt = ds.createVariable('wbgt', 'f4', ('time', 'lev', 'lat', 'lon'), fill_value=-999)
+            wbgt[0, 0] = [[24, 25, 26], [27, -999, 0]]
+        target = self.root / 'heat.tif'
+        record = {'operation': {'type': 'raster', 'source': source.name, 'assumed_crs': 'EPSG:4326'},
+                  'descriptor': {'assets': {'data': {'metadata': {'annotations': {
+                      'unit': 'degC', 'meaning': 'In-shade WBGT'}}}}}}
+        checks = prepare.prepare_raster(self.source, target, record)
+        self.assertEqual(checks['valid_pixels'], [5])
+        with rasterio.open(target) as result:
+            self.assertEqual(result.crs.to_epsg(), 4326)
+            self.assertEqual(result.xy(0, 0), (-70, -.75))
+            self.assertEqual(result.xy(1, 2), (-69.5, -1))
+            self.assertEqual(result.units, ('degC',))
+            np.testing.assert_array_equal(result.read(1), [[27, -999, 0], [24, 25, 26]])
+            np.testing.assert_array_equal(result.read_masks(1), [[255, 0, 255], [255, 255, 255]])
+
+    def test_tree_grid_keeps_ascii_precision_and_its_own_extent(self) -> None:
+        """Keep fractional estimates and NoData at their original grid positions."""
+        source = self.source / 'trees.asc'
+        source.write_text('ncols 2\nnrows 2\nxllcorner -70\nyllcorner -4\n'
+                          'cellsize 0.1\nNODATA_value -9999\n'
+                          '0 -9999\n788.76272356551 211\n', encoding='ascii')
+        target = self.root / 'density.tif'
+        record = {'operation': {'type': 'raster', 'source': source.name, 'assumed_crs': 'EPSG:4326'},
+                  'descriptor': {'assets': {'data': {'metadata': {'annotations': {
+                      'unit': 'trees ha-1', 'meaning': 'Density'}}}}}}
+        checks = prepare.prepare_raster(self.source, target, record)
+        self.assertEqual(checks['valid_pixels'], [3])
+        with rasterio.open(target) as result:
+            self.assertEqual(result.crs.to_epsg(), 4326)
+            self.assertEqual(result.transform, from_origin(-70, -3.8, .1, .1))
+            self.assertEqual(result.units, ('trees ha-1',))
+            np.testing.assert_array_equal(result.read(1), [[0, -9999], [788.76272356551, 211]])
+            np.testing.assert_array_equal(result.read_masks(1), [[255, 0], [255, 255]])
 
     def test_raster_without_crs_is_refused_before_output_creation(self):
         source = self.source / 'unreferenced.tif'
@@ -376,6 +423,17 @@ class MatchedPreparationTests(unittest.TestCase):
         # CI does not need the downloaded scientific collection.
         records = prepare.load_records(ROOT / 'evidence/matched/recipes')
         self.assertEqual(len(records), 21)
+        grids = [r for r in records if r['operation'].get('source', '').endswith(('.nc', '.asc'))]
+        self.assertEqual(len(grids), 9)
+        for record in grids:
+            with self.subTest(grid=record['id']):
+                self.assertEqual(record['kind'], 'raster')
+                self.assertEqual(record['operation']['assumed_crs'], 'EPSG:4326')
+                self.assertEqual(record['descriptor']['source']['format'], 'geotiff')
+                self.assertTrue(record['output_file'].endswith('.tif'))
+                original = record['descriptor']['assets']['original']
+                self.assertIn({'source': record['operation']['source'], 'path': original['path']},
+                              record['attachments'])
         validator = Draft202012Validator(json.loads(prepare.SCHEMA.read_text(encoding='utf-8')))
         sidecar_root = ROOT / 'evidence/matched/sidecars'
         expected_sidecars = set()

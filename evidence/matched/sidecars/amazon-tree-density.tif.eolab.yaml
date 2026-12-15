@@ -1,17 +1,18 @@
 schema: eolab/item/v1
-id: wwf-amazon-tree-diversity
-kind: nonspatial
+id: wwf-amazon-tree-density
+kind: raster
 primary_asset: data
 temporal:
   mode: modified
 metadata:
-  title: 'Amazon tree diversity: Fisher''s alpha baseline'
-  description: 'Old-growth forest inventories show especially high Fisher''s alpha diversity in nonflooded
-    forests of western Amazonia''s Pebas region and French Guiana. This 0.1-degree grid estimates that
-    diversity index across the original lowland forest extent, for trees at least 10 cm in diameter at
-    breast height. Fisher''s alpha is an index, not a species count. Compare like forest types when interpreting
-    differences: naturally low diversity does not establish degradation. Estimates are less certain in
-    sparsely sampled white-sand and swamp forests. Map display awaits coordinate-system confirmation.'
+  title: 'Amazon tree density: old-growth forest baseline'
+  description: Old-growth forest inventories show higher tree densities in northwestern Amazonia and lower
+    densities in central-southern and eastern areas. This 0.1-degree grid estimates trees per hectare
+    across the original lowland forest extent, for woody individuals at least 10 cm in diameter at breast
+    height. It provides a baseline for comparing forest structure among regions and forest types. The
+    model explained 43% of variation among plots; it does not map current forest cover or change through
+    time. The map assumes WGS84 (EPSG:4326) because the source gives longitude and latitude without specifying
+    a datum.
   license: CC-BY-4.0
   attribution: ter Steege et al. (2023)
   doi: 10.6084/m9.figshare.22786166.v2
@@ -20,7 +21,7 @@ metadata:
   categories:
   - Nature
   statuses:
-  - CRS confirmation needed
+  - WGS84 assumed
   study_ids:
   - doi-10.1038-s42003-023-05514-6
   study_time: April 2023 ATDN compilation; the underlying plot census dates vary and do not establish
@@ -35,30 +36,46 @@ metadata:
     limitations:
     - Based on old-growth forest plots and interpolated over the original lowland forest extent; this
       is not a current forest-cover inventory.
+    - The map assumes WGS84 (EPSG:4326) because the source gives longitude and latitude without specifying
+      a datum.
     temporal_note: Catalog time is the source-file modification date, not a measurement date.
-    processing: Original ASCII grid preserved byte for byte; no spatial reference or geometry assigned.
+    processing: The GeoTIFF retains the original 0.1-degree cell positions, fractional estimates and missing
+      values without resampling.
     evidence_type: Forest inventory and spatial interpolation
-    dataset_role: Estimated Fisher's alpha diversity on a 0.1-degree grid.
+    dataset_role: Estimated trees per hectare on a 0.1-degree grid.
   keywords:
   - Amazon
   - old-growth forest
   - forest inventory
-  - tree diversity
+  - tree density
   - ecological baseline
 assets:
   data:
     location: local
-    path: amazon-tree-diversity.asc
+    path: amazon-tree-density.tif
+    media_type: image/tiff; application=geotiff; profile=cloud-optimized
+    roles:
+    - data
+    metadata:
+      annotations:
+        meaning: Estimated trees per hectare
+        unit: trees ha-1
+        tree_definition: Free-standing woody individuals with diameter at breast height at least 10 cm.
+        band: 1
+      title: Tree density grid (GeoTIFF)
+  original:
+    location: local
+    path: amazon-tree-density.asc
     media_type: text/plain
     roles:
     - data
     metadata:
       annotations:
-        meaning: Estimated Fisher's alpha
-        unit: '1'
+        meaning: Estimated trees per hectare
+        unit: trees ha-1
         source_format: ESRI ASCII grid
         tree_definition: Free-standing woody individuals with diameter at breast height at least 10 cm.
-      title: Fisher's alpha diversity grid (ASCII)
+      title: Tree density grid (ASCII)
   review_context:
     location: local
     path: review-context.json
@@ -115,3 +132,5 @@ assets:
     - metadata
     metadata:
       title: Findings and limits (Markdown)
+source:
+  format: geotiff

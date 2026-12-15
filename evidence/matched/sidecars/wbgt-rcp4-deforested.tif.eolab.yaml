@@ -1,19 +1,20 @@
 schema: eolab/item/v1
-id: wwf-wbgt-rcp8-forested
-kind: nonspatial
+id: wwf-wbgt-rcp4-deforested
+kind: raster
 primary_asset: data
 temporal:
   mode: interval
   start_datetime: '2071-01-01T00:00:00Z'
   end_datetime: '2100-12-31T23:59:59Z'
 metadata:
-  title: 'In-shade heat stress: RCP8.5 (2071–2100), forest retained'
-  description: This model run gives in-shade heat stress under RCP8.5 climate (2071–2100) with retained
-    Amazon forest. Compare scenario 85F with 85S to examine the forest-cover contrast under the same climate.
-    Across the paired experiments, complete savannization increased heat stress, with larger increases
-    under RCP8.5. The grid contains warmest-month average daily maximum wet-bulb globe temperature (WBGT),
-    in degrees Celsius; it is a single scenario, not the difference between runs. Map display awaits coordinate-system
-    confirmation.
+  title: 'In-shade heat stress: RCP4.5 (2071–2100), forest replaced by savanna'
+  description: This model run gives in-shade heat stress under RCP4.5 climate (2071–2100) with complete
+    replacement of Amazon forest by savanna. Compare scenario 45S with 45F to examine the forest-cover
+    contrast under the same climate. Across the paired experiments, complete savannization increased heat
+    stress, with larger increases under RCP8.5. The grid contains warmest-month average daily maximum
+    wet-bulb globe temperature (WBGT), in degrees Celsius; it is a single scenario, not the difference
+    between runs. The map assumes WGS84 (EPSG:4326) because the source gives longitude and latitude without
+    specifying a datum.
   license: CC-BY-4.0
   attribution: Oliveira et al. (2021)
   doi: 10.6084/m9.figshare.15128664.v1
@@ -21,7 +22,7 @@ metadata:
   categories:
   - Drivers & Pressures
   statuses:
-  - CRS confirmation needed
+  - WGS84 assumed
   study_ids:
   - doi-10.1038-s43247-021-00275-8
   study_time: Model climatology 2071-2100. Periods follow Methods; figure captions differ (see linked
@@ -34,22 +35,39 @@ metadata:
     url: https://www.nature.com/articles/s43247-021-00275-8
     year: 2021
   annotations:
-    scenario: RCP8.5 climate (2071-2100); retained Amazon forest
+    scenario: RCP4.5 climate (2071-2100); complete Amazon savannization
     limitations:
     - The native file's 1987 timestamp is a placeholder shared by all scenarios.
-    processing: Original NetCDF preserved byte for byte; no spatial reference or geometry assigned.
+    - The map assumes WGS84 (EPSG:4326) because the source gives longitude and latitude without specifying
+      a datum.
+    processing: The GeoTIFF uses the original 0.25-degree WBGT values. Longitudes shift by −360° and rows
+      run north to south. No resampling was applied.
     evidence_type: Climate model experiment
-    dataset_role: 'Figure 1 scenario 85F: RCP8.5 climate, forest retained.'
+    dataset_role: 'Figure 1 scenario 45S: RCP4.5 climate, forest replaced by savanna.'
   keywords:
   - Amazon
   - heat stress
   - wet-bulb globe temperature
   - forest loss
-  - RCP8.5 climate
+  - RCP4.5 climate
 assets:
   data:
     location: local
-    path: wbgt-rcp8-forested.nc
+    path: wbgt-rcp4-deforested.tif
+    media_type: image/tiff; application=geotiff; profile=cloud-optimized
+    roles:
+    - data
+    metadata:
+      annotations:
+        variable: wbgt
+        meaning: Warmest-month average daily maximum in-shade wet-bulb globe temperature
+        unit: degC
+        unit_basis: Paper Figure1 and Methods; unit absent from the source variable.
+        band: 1
+      title: 'RCP4.5, forest replaced by savanna: 45S (GeoTIFF)'
+  original:
+    location: local
+    path: wbgt-rcp4-deforested.nc
     media_type: application/x-netcdf
     roles:
     - data
@@ -59,7 +77,7 @@ assets:
         meaning: Warmest-month average daily maximum in-shade wet-bulb globe temperature
         unit: degC
         unit_basis: Paper Figure1 and Methods; unit absent from the source variable.
-      title: 'RCP8.5, retained forest: 85F (NetCDF)'
+      title: 'RCP4.5, forest replaced by savanna: 45S (NetCDF)'
   review_context:
     location: local
     path: review-context.json
@@ -92,3 +110,5 @@ assets:
     - metadata
     metadata:
       title: Findings and limits (Markdown)
+source:
+  format: geotiff

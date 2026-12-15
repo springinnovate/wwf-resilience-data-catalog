@@ -11,7 +11,7 @@ The 0.1-degree grid estimates trees per hectare by interpolating between old-gro
 - This is a baseline of old-growth conditions across the original forest extent, not a current forest-cover map or evidence of change after an intervention.
 - Inventory dates vary. The April 2023 compilation date does not establish a single map observation period.
 - The fitted model explains variation among sampled plots; this is not a guarantee of accuracy at an individual location.
-- The geographic coordinate reference system (CRS) is undocumented. The original ASCII grid is downloadable, but map display awaits confirmation.
+- The map assumes WGS84 (EPSG:4326) because the source gives longitude and latitude without specifying a datum. The original ASCII grid is available for download with the GeoTIFF.
 
 ## Sources
 

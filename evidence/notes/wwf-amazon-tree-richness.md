@@ -11,7 +11,7 @@ Each value estimates species per hectare, standardized from plot observations us
 - This is a baseline of old-growth conditions across the original forest extent, not a current forest-cover map or evidence of change after an intervention.
 - Inventory dates vary. The April 2023 compilation date does not establish a single map observation period.
 - Predictions are less reliable in sparsely sampled white-sand and swamp forests. The difference between fitted and leave-one-out results matters when applying the map to new locations.
-- The geographic coordinate reference system (CRS) is undocumented. The original ASCII grid is downloadable, but map display awaits confirmation.
+- The map assumes WGS84 (EPSG:4326) because the source gives longitude and latitude without specifying a datum. The original ASCII grid is available for download with the GeoTIFF.
 
 ## Sources
 

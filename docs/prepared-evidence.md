@@ -26,9 +26,8 @@ The delivery contains **24 catalog entries**: 23 covering the 19 descriptions cl
 
 | Available in the catalog | Entries | What is included |
 | --- | ---: | --- |
-| Maps | 7 | Four forest-vulnerability rasters, terrestrial resistance, commercial fish catch, and the pilot barrier points. |
+| Maps | 16 | Six WBGT scenarios, three Amazon tree grids, four forest-vulnerability rasters, terrestrial resistance, commercial fish catch and the pilot barrier points. |
 | Tables and workbooks | 8 | Carbon studies, fisheries metrics, heat exposure, site biodiversity/carbon, tree plots, dispersal traits, hydropower, and the pilot ATTO flux table. |
-| Native grids available for download | 9 | Six WBGT scenarios and three tree grids. Their geographic CRS remains undocumented, so map geometry is withheld. |
 
 Running `python scripts/build_evidence_delivery_report.py` creates `catalog-summaries.md`, grouped by publication, with each entry's description, primary file, supporting data files and study-note path. `datasets.csv` lists primary files and review records; the separate `study_coverage.csv` checks the 19 matched descriptions. These reports are generated under ignored `build/evidence/delivery/`, not committed. Their file paths are relative to `processed-evidence-data/`; open the corresponding EOLab entry to download a file, or find it in the prepared folder. Multiple scenarios can belong to one original description, and the two site biodiversity/carbon descriptions share one prepared table. Entry counts are therefore different from description counts.
 
@@ -43,7 +42,7 @@ Use `review-context.json` to inspect file matching and preparation: original she
 ## What was checked
 
 - Every selected source file was checked against its recorded checksum. Copied originals retain their bytes.
-- COG conversion preserves the native CRS, grid, every full-resolution cell and mask. The resistance grid retains EPSG:5641; the vulnerability grids retain EPSG:4326.
+- Cloud Optimized GeoTIFFs (COGs) preserve the full-resolution values and missing cells. The resistance grid retains EPSG:5641; the vulnerability grids retain EPSG:4326.
 - The fish-catch GeoPackage retains all 198 records and every attribute value. Its current reader identified 35 invalid polygons. Validity repair produced valid polygons with a maximum relative planar area change below `2e-14`, with repair details recorded per feature. Original archives remain available.
 - CSV extraction checks the selected cells, row counts, field order, encodings and any declared decimal conversion. Formula-bearing carbon workbooks are preserved without recalculation.
 - Every member of the hydropower ZIP was compared with its source checksum.
@@ -57,7 +56,7 @@ Current preparation and admission reports are generated under `build/evidence/ma
 
 The coverage table keeps dataset-specific limitations next to the corresponding files. The main outstanding questions are:
 
-- **Nine grids need a confirmed CRS.** Latitude/longitude-looking coordinates do not establish a datum. The WBGT and tree grids are preserved and downloadable, with no invented map footprint.
+- **Nine maps assume WGS84 (EPSG:4326).** The six WBGT grids use quarter-degree longitude and latitude axes. Every populated cell in each tree grid matches the authors’ interpolation coordinates. Neither source names a datum. Each entry includes its original NetCDF or ASCII grid.
 - **Fish source rights need clarification.** The metadata names CC-BY-4.0 but also says “share alike.” The conflicting original text is retained; the sidecar does not assert a resolved license.
 - **Carbon-study references need a crosswalk correction.** RefID 96 identifies two citations, and four of the 212 loss records have no cached RefID. Original formulas and saved values remain intact.
 - **Some scientific definitions and periods remain uncertain.** Examples include the hydropower firm-power reliability criterion and scenario-period mapping, and exact seed-mass class boundaries. These are stated in the sidecars rather than inferred.
@@ -83,7 +82,7 @@ The command defaults to the committed [matched recipes](../evidence/matched/reci
 
 A data rebuild needs a fresh staging directory; existing outputs are never overwritten. Review changes before publishing the new `matched/` folder and retain `pilot/`. Preparation copies the canonical YAML and renders the note with a link to the complete generated `review-context.json`. Source archives, rasters, tables and PDFs remain untracked. Rebuilding provenance uses the frozen inputs directly and does not require pre-existing reconciliation reports.
 
-For the combined published folder, run `validate_matched_evidence.py` with `--include-pilot` and `--data-root` set to the processed-data root. This also requires all 19 matched descriptions to be represented and verifies the existing pilot. Then use **Scan directories** in EOLab. The existing pilot preparation and refresh commands remain documented in the [pilot guide](evidence-pilot.md).
+For the combined published folder, run `validate_matched_evidence.py` with `--include-pilot` and `--data-root` set to the processed-data root. This also requires all 19 matched descriptions to be represented and verifies the existing pilot. Then use **Scan folders** in EOLab. The existing pilot preparation and refresh commands remain documented in the [pilot guide](evidence-pilot.md).
 
 ### Refresh scientific descriptions
 
@@ -103,4 +102,4 @@ python scripts/refresh_evidence_metadata.py --data-root "$env:WWF_PROCESSED_EVID
 python scripts/validate_matched_evidence.py --data-root "$env:WWF_PROCESSED_EVIDENCE" --include-pilot --eolab-source "$env:EOLAB_SOURCE" --report build/evidence/matched/admission.json --items build/evidence/matched/stac-preview.json
 ```
 
-The refresh checks both collections before replacing metadata. It adds or updates the scientific notes and updates YAMLs, full review context and preparation reports. Original data and supporting assets retain their bytes and modification times; dataset identities, native geometry and temporal declarations cannot change. Previous scientific preparation checks remain in the reports. Unexpected file changes stop publication. Caught replacement errors trigger rollback; replacements are atomic per file rather than a whole-directory transaction. Wait for validation to finish before running **Scan directories** in EOLab.
+The refresh checks both collections before replacing metadata. It adds or updates the scientific notes and updates YAMLs, full review context and preparation reports. Original data and supporting assets retain their bytes and modification times; dataset identities, native geometry and temporal declarations cannot change. Previous scientific preparation checks remain in the reports. Unexpected file changes stop publication. Caught replacement errors trigger rollback; replacements are atomic per file rather than a whole-directory transaction. Wait for validation to finish before running **Scan folders** in EOLab.

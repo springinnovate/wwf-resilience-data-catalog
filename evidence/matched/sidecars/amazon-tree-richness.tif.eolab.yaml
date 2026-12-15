@@ -1,6 +1,6 @@
 schema: eolab/item/v1
 id: wwf-amazon-tree-richness
-kind: nonspatial
+kind: raster
 primary_asset: data
 temporal:
   mode: modified
@@ -11,7 +11,8 @@ metadata:
     across the original lowland forest extent, using inventories of trees at least 10 cm in diameter at
     breast height. It provides a baseline for comparing forest types and regions. Values are not total
     species per grid cell or a measure of present habitat condition. White-sand and swamp estimates are
-    less certain. Map display awaits coordinate-system confirmation.
+    less certain. The map assumes WGS84 (EPSG:4326) because the source gives longitude and latitude without
+    specifying a datum.
   license: CC-BY-4.0
   attribution: ter Steege et al. (2023)
   doi: 10.6084/m9.figshare.22786166.v2
@@ -20,7 +21,7 @@ metadata:
   categories:
   - Nature
   statuses:
-  - CRS confirmation needed
+  - WGS84 assumed
   study_ids:
   - doi-10.1038-s42003-023-05514-6
   study_time: April 2023 ATDN compilation; the underlying plot census dates vary and do not establish
@@ -35,8 +36,11 @@ metadata:
     limitations:
     - Based on old-growth forest plots and interpolated over the original lowland forest extent; this
       is not a current forest-cover inventory.
+    - The map assumes WGS84 (EPSG:4326) because the source gives longitude and latitude without specifying
+      a datum.
     temporal_note: Catalog time is the source-file modification date, not a measurement date.
-    processing: Original ASCII grid preserved byte for byte; no spatial reference or geometry assigned.
+    processing: The GeoTIFF retains the original 0.1-degree cell positions, fractional estimates and missing
+      values without resampling.
     evidence_type: Forest inventory and spatial interpolation
     dataset_role: Estimated tree species per hectare on a 0.1-degree grid.
   keywords:
@@ -47,6 +51,19 @@ metadata:
   - ecological baseline
 assets:
   data:
+    location: local
+    path: amazon-tree-richness.tif
+    media_type: image/tiff; application=geotiff; profile=cloud-optimized
+    roles:
+    - data
+    metadata:
+      annotations:
+        meaning: Estimated species richness per hectare
+        unit: species ha-1
+        tree_definition: Free-standing woody individuals with diameter at breast height at least 10 cm.
+        band: 1
+      title: Tree species richness grid (GeoTIFF)
+  original:
     location: local
     path: amazon-tree-richness.asc
     media_type: text/plain
@@ -115,3 +132,5 @@ assets:
     - metadata
     metadata:
       title: Findings and limits (Markdown)
+source:
+  format: geotiff

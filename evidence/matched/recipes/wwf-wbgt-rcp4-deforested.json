@@ -1,18 +1,24 @@
 {
-  "sidecar": "matched/sidecars/wbgt-rcp4-deforested.nc.eolab.yaml",
+  "sidecar": "matched/sidecars/wbgt-rcp4-deforested.tif.eolab.yaml",
   "scientific_note": "notes/wwf-wbgt-rcp4-deforested.md",
   "curation": "curation/wwf-wbgt-rcp4-deforested.json",
   "directory": "wbgt-rcp4-deforested",
   "row_ids": [
     "row-017"
   ],
-  "readiness": "Download only: CRS confirmation needed",
+  "readiness": "Map ready",
   "operation": {
-    "type": "copy",
-    "source": "DeforestationAndClimate/15128664/WBGTid_COR-mdmx_AS_MesMax_rcp4_se6flor.nc"
+    "type": "raster",
+    "source": "DeforestationAndClimate/15128664/WBGTid_COR-mdmx_AS_MesMax_rcp4_se6flor.nc",
+    "assumed_crs": "EPSG:4326"
   },
   "source_files": {
     "DeforestationAndClimate/15128664/WBGTid_COR-mdmx_AS_MesMax_rcp4_se6flor.nc": "d6058ac664713e5f519f8dcfcffc089bc8700bedba2489e166b44e2885f98131"
   },
-  "attachments": []
+  "attachments": [
+    {
+      "source": "DeforestationAndClimate/15128664/WBGTid_COR-mdmx_AS_MesMax_rcp4_se6flor.nc",
+      "path": "wbgt-rcp4-deforested.nc"
+    }
+  ]
 }

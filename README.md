@@ -13,13 +13,13 @@ The [study index](docs/prepared-evidence.md#find-a-study) also links directly to
 
 ## Available data
 
-The prepared collection has **24 catalog entries: 7 maps, 8 tables/workbooks, and 9 native grids available for download while their CRS is confirmed**. It covers all 19 matched descriptions plus the existing barrier-input pilot. One description may supply several scenarios, while two descriptions can share a table.
+The prepared collection has **24 catalog entries covering 16 maps and 8 tables or workbooks**. It covers all 19 matched descriptions plus the existing barrier-input pilot. One description may supply several scenarios, while two descriptions can share a table.
 
 The committed [matched YAMLs](evidence/matched/sidecars/) and [pilot YAMLs](evidence/pilot/sidecars/) supply each catalog description, file definition and reference. Maps, tables, model outputs and study inputs retain their different purposes. Open a study note for the comparison, applicability and cited paper sections before treating a supplied file as evidence for your question.
 
-The collection has passed local preparation and EOLab admission checks. An EOLab directory scan is still needed to update the running catalog. Important remaining limits include:
+After publishing the prepared files, choose **Scan folders** in EOLab. Keep these limits in mind when comparing datasets.
 
-- Nine WBGT and tree grids lack a confirmed CRS, so no map geometry is inferred.
+- Six heat-stress maps and three tree maps assume WGS84 (EPSG:4326). Their sources give geographic coordinates without naming a datum. Each map includes the original NetCDF or ASCII grid for download.
 - Fish-package rights contain conflicting wording.
 - Carbon-study reference IDs need correction before joining some records to citations.
 - Hydropower scenario periods and the firm-power definition, and seed-mass class boundaries, remain unresolved.

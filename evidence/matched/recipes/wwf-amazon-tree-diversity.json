@@ -1,15 +1,16 @@
 {
-  "sidecar": "matched/sidecars/amazon-tree-diversity.asc.eolab.yaml",
+  "sidecar": "matched/sidecars/amazon-tree-diversity.tif.eolab.yaml",
   "scientific_note": "notes/wwf-amazon-tree-diversity.md",
   "curation": "curation/wwf-amazon-tree-diversity.json",
   "directory": "amazon-tree-diversity",
   "row_ids": [
     "row-039"
   ],
-  "readiness": "Download only: CRS confirmation needed",
+  "readiness": "Map ready",
   "operation": {
-    "type": "copy",
-    "source": "22786166/TreeDiversity.asc"
+    "type": "raster",
+    "source": "22786166/TreeDiversity.asc",
+    "assumed_crs": "EPSG:4326"
   },
   "source_files": {
     "22786166/TreeDiversity.asc": "cdf29dc0a8a82b4bfc00ffbcfa9168f2d7fd176c9b43a4064077cfb973647d93",
@@ -29,6 +30,10 @@
     {
       "source": "22786166/AmazonLowLandForestRaisg.csv",
       "path": "source/AmazonLowLandForestRaisg.csv"
+    },
+    {
+      "source": "22786166/TreeDiversity.asc",
+      "path": "amazon-tree-diversity.asc"
     }
   ]
 }
